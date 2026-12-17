@@ -44,3 +44,6 @@ Content Platforms, Mobile Applications
 1. Content Curation (with Yuxin Chen, Wenyu Dou, Jintao Wu)
 2. General-Purpose AI and the App Ecosystem: Early Evidence from the DeepSeek Moment (with Ruobing Han, Lu Cao)
 [[./files/cv.pdf][CV]]
+
+** Tools
+- [[./timer/][Exam Timer (监考板书与倒计时)]]

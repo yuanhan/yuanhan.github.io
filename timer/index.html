@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考场板书与倒计时</title>
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var savedTheme = localStorage.getItem("sufe-timer-color-scheme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = savedTheme;
+      }
+    } catch (e) {}
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Palette tokens */
+      --bg-light: #f1f5f9;
+      --surface-light: #ffffff;
+      --surface-alt-light: #f8fafc;
+      --border-light: #cbd5e1;
+      --border-soft-light: #e2e8f0;
+      --ink-light: #0f172a;
+      --ink-muted-light: #475569;
+      --ink-subtle-light: #64748b;
+
+      --bg-dark: #0b1120;
+      --surface-dark: #111827;
+      --surface-alt-dark: #1e293b;
+      --border-dark: #334155;
+      --border-soft-dark: #1f2937;
+      --ink-dark: #f8fafc;
+      --ink-muted-dark: #cbd5e1;
+      --ink-subtle-dark: #94a3b8;
+
+      --accent-blue-light: #1d4ed8;
+      --accent-blue-dark: #60a5fa;
+      --accent-blue-bg-light: #eff6ff;
+      --accent-blue-bg-dark: rgba(37, 99, 235, 0.16);
+      --accent-blue-border-light: #bfdbfe;
+      --accent-blue-border-dark: rgba(96, 165, 250, 0.35);
+
+      --accent-emerald-light: #047857;
+      --accent-emerald-dark: #34d399;
+      --accent-emerald-bg-light: #ecfdf5;
+      --accent-emerald-bg-dark: rgba(16, 185, 129, 0.16);
+      --accent-emerald-border-light: #a7f3d0;
+      --accent-emerald-border-dark: rgba(52, 211, 153, 0.35);
+
+      --accent-amber-light: #b45309;
+      --accent-amber-dark: #fbbf24;
+      --accent-amber-bg-light: #fffbeb;
+      --accent-amber-bg-dark: rgba(245, 158, 11, 0.16);
+      --accent-amber-border-light: #fde68a;
+      --accent-amber-border-dark: rgba(251, 191, 36, 0.4);
+
+      --accent-red-light: #b91c1c;
+      --accent-red-dark: #f87171;
+      --accent-red-bg-light: #fef2f2;
+      --accent-red-bg-dark: rgba(239, 68, 68, 0.18);
+      --accent-red-border-light: #fecaca;
+      --accent-red-border-dark: rgba(248, 113, 113, 0.42);
+
+      /* Resolved tokens (light default for legacy browsers) */
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-alt: var(--surface-alt-light);
+      --border: var(--border-light);
+      --border-soft: var(--border-soft-light);
+      --ink: var(--ink-light);
+      --ink-muted: var(--ink-muted-light);
+      --ink-subtle: var(--ink-subtle-light);
+
+      --accent-blue: var(--accent-blue-light);
+      --accent-blue-bg: var(--accent-blue-bg-light);
+      --accent-blue-border: var(--accent-blue-border-light);
+
+      --accent-emerald: var(--accent-emerald-light);
+      --accent-emerald-bg: var(--accent-emerald-bg-light);
+      --accent-emerald-border: var(--accent-emerald-border-light);
+
+      --accent-amber: var(--accent-amber-light);
+      --accent-amber-bg: var(--accent-amber-bg-light);
+      --accent-amber-border: var(--accent-amber-border-light);
+
+      --accent-red: var(--accent-red-light);
+      --accent-red-bg: var(--accent-red-bg-light);
+      --accent-red-border: var(--accent-red-border-light);
+
+      --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-dialog: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+
+      --font-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", "Liberation Mono", Menlo, Consolas, monospace;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+      --bg: var(--bg-dark);
+      --surface: var(--surface-dark);
+      --surface-alt: var(--surface-alt-dark);
+      --border: var(--border-dark);
+      --border-soft: var(--border-soft-dark);
+      --ink: var(--ink-dark);
+      --ink-muted: var(--ink-muted-dark);
+      --ink-subtle: var(--ink-subtle-dark);
+      --accent-blue: var(--accent-blue-dark);
+      --accent-blue-bg: var(--accent-blue-bg-dark);
+      --accent-blue-border: var(--accent-blue-border-dark);
+      --accent-emerald: var(--accent-emerald-dark);
+      --accent-emerald-bg: var(--accent-emerald-bg-dark);
+      --accent-emerald-border: var(--accent-emerald-border-dark);
+      --accent-amber: var(--accent-amber-dark);
+      --accent-amber-bg: var(--accent-amber-bg-dark);
+      --accent-amber-border: var(--accent-amber-border-dark);
+      --accent-red: var(--accent-red-dark);
+      --accent-red-bg: var(--accent-red-bg-dark);
+      --accent-red-border: var(--accent-red-border-dark);
+      --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+      --shadow-dialog: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-alt: var(--surface-alt-dark);
+        --border: var(--border-dark);
+        --border-soft: var(--border-soft-dark);
+        --ink: var(--ink-dark);
+        --ink-muted: var(--ink-muted-dark);
+        --ink-subtle: var(--ink-subtle-dark);
+        --accent-blue: var(--accent-blue-dark);
+        --accent-blue-bg: var(--accent-blue-bg-dark);
+        --accent-blue-border: var(--accent-blue-border-dark);
+        --accent-emerald: var(--accent-emerald-dark);
+        --accent-emerald-bg: var(--accent-emerald-bg-dark);
+        --accent-emerald-border: var(--accent-emerald-border-dark);
+        --accent-amber: var(--accent-amber-dark);
+        --accent-amber-bg: var(--accent-amber-bg-dark);
+        --accent-amber-border: var(--accent-amber-border-dark);
+        --accent-red: var(--accent-red-dark);
+        --accent-red-bg: var(--accent-red-bg-dark);
+        --accent-red-border: var(--accent-red-border-dark);
+        --shadow-card: 0 4px 24px -2px rgba(0, 0, 0, 0.45);
+        --shadow-dialog: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-alt: light-dark(var(--surface-alt-light), var(--surface-alt-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --border-soft: light-dark(var(--border-soft-light), var(--border-soft-dark));
+        --ink: light-dark(var(--ink-light), var(--ink-dark));
+        --ink-muted: light-dark(var(--ink-muted-light), var(--ink-muted-dark));
+        --ink-subtle: light-dark(var(--ink-subtle-light), var(--ink-subtle-dark));
+
+        --accent-blue: light-dark(var(--accent-blue-light), var(--accent-blue-dark));
+        --accent-blue-bg: light-dark(var(--accent-blue-bg-light), var(--accent-blue-bg-dark));
+        --accent-blue-border: light-dark(var(--accent-blue-border-light), var(--accent-blue-border-dark));
+
+        --accent-emerald: light-dark(var(--accent-emerald-light), var(--accent-emerald-dark));
+        --accent-emerald-bg: light-dark(var(--accent-emerald-bg-light), var(--accent-emerald-bg-dark));
+        --accent-emerald-border: light-dark(var(--accent-emerald-border-light), var(--accent-emerald-border-dark));
+
+        --accent-amber: light-dark(var(--accent-amber-light), var(--accent-amber-dark));
+        --accent-amber-bg: light-dark(var(--accent-amber-bg-light), var(--accent-amber-bg-dark));
+        --accent-amber-border: light-dark(var(--accent-amber-border-light), var(--accent-amber-border-dark));
+
+        --accent-red: light-dark(var(--accent-red-light), var(--accent-red-dark));
+        --accent-red-bg: light-dark(var(--accent-red-bg-light), var(--accent-red-bg-dark));
+        --accent-red-border: light-dark(var(--accent-red-border-light), var(--accent-red-border-dark));
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      accent-color: var(--accent-blue);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1860px;
+      margin: 0 auto;
+      padding: clamp(0.65rem, 1.8vh, 1.5rem) clamp(1rem, 2.4vw, 2.6rem);
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.6rem, 1.5vh, 1.25rem);
+    }
+
+    /* Slim Top Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem 1rem;
+      min-height: 40px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      color: var(--ink-muted);
+      font-size: clamp(0.9rem, 1.15vw, 1.12rem);
+      font-weight: 500;
+    }
+
+    .date-text {
+      letter-spacing: 0.02em;
+    }
+
+    .wakelock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--accent-emerald);
+      background-color: var(--accent-emerald-bg);
+      border: 1px solid var(--accent-emerald-border);
+    }
+
+    .wakelock-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      font: inherit;
+      font-size: clamp(0.82rem, 0.95vw, 0.95rem);
+      font-weight: 500;
+      color: var(--ink-muted);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.38rem 0.72rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--ink);
+      background-color: var(--surface-alt);
+      border-color: var(--ink-subtle);
+    }
+
+    .btn-ghost:focus-visible,
+    .editable-row:focus-visible,
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .preset-btn:focus-visible,
+    .icon-close:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .btn-adjust-group {
+      display: inline-flex;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .btn-adjust-group .btn-ghost {
+      border: 0;
+      border-radius: 0;
+      padding: 0.38rem 0.6rem;
+    }
+
+    .btn-adjust-group .btn-ghost + .btn-ghost {
+      border-left: 1px solid var(--border);
+    }
+
+    /* Main Grid */
+    .board-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.94fr);
+      gap: clamp(0.85rem, 1.6vw, 1.6rem);
+      align-items: stretch;
+    }
+
+    @media (max-width: 959px) {
+      .board-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    /* Left Card: Board Content */
+    .board-card {
+      padding: clamp(1.1rem, 2.2vw, 2.25rem) clamp(1.2rem, 2.5vw, 2.5rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .board-header {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.55rem, 1vw, 0.95rem);
+    }
+
+    .editable-row {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.2rem 0.4rem;
+      margin: -0.2rem -0.4rem;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.45rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .editable-row:hover {
+      background-color: var(--surface-alt);
+      border-color: var(--border-soft);
+    }
+
+    .field-label {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .subject-row {
+      font-size: clamp(1.45rem, min(2.5vw, 4.4vh), 2.75rem);
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .subject-value.is-placeholder {
+      color: var(--ink-subtle);
+      font-weight: 500;
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 1px;
+    }
+
+    .time-row {
+      font-size: clamp(1.2rem, min(1.95vw, 3.4vh), 2.1rem);
+      line-height: 1.35;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .time-value {
+      color: var(--ink);
+    }
+
+    .exam-note-banner {
+      margin-top: 0.2rem;
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-blue-bg);
+      border: 1px solid var(--accent-blue-border);
+      color: var(--ink);
+      font-size: clamp(0.98rem, 1.32vw, 1.3rem);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .board-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: clamp(0.85rem, 1.5vw, 1.5rem) 0;
+    }
+
+    .rules-heading {
+      margin: 0 0 clamp(0.55rem, 1vw, 1rem) 0;
+      font-size: clamp(1.18rem, 1.72vw, 1.68rem);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rules-list {
+      margin: 0;
+      padding-left: 1.5em;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.6rem, 1.2vw, 1.25rem);
+      font-size: clamp(1.04rem, min(1.5vw, 2.65vh), 1.68rem);
+      line-height: 1.6;
+      color: var(--ink);
+    }
+
+    .rules-list li {
+      padding-left: 0.25em;
+    }
+
+    .rules-list li::marker {
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    /* Right Column: Countdown (top) & Current Time (bottom) */
+    .clock-column {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.85rem, 1.8vh, 1.4rem);
+    }
+
+    .card-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .time-section-title {
+      margin: 0;
+      font-size: clamp(1.35rem, min(2.1vw, 3.8vh), 2.35rem);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+
+    .clock-card {
+      flex: 0.85 1 auto;
+      padding: clamp(1rem, 2.2vh, 1.8rem) clamp(1.2rem, 2.2vw, 2.2rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(0.35rem, 1vh, 0.75rem);
+    }
+
+    .offset-badge {
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    .current-time-value {
+      font-family: var(--font-mono);
+      font-size: clamp(2.35rem, min(4.8vw, 9.5vh), 5.5rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--ink);
+    }
+
+    /* Primary Countdown Card */
+    .countdown-card {
+      flex: 1.35 1 auto;
+      padding: clamp(1.15rem, 2.4vh, 2.1rem) clamp(1.2rem, 2.2vw, 2.2rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(0.75rem, 1.8vh, 1.4rem);
+      border-width: 2px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .countdown-card[data-tone="before"] {
+      border-color: var(--accent-blue-border);
+      background-color: var(--surface);
+      --phase-accent: var(--accent-blue);
+      --phase-bg: var(--accent-blue-bg);
+      --phase-border: var(--accent-blue-border);
+    }
+
+    .countdown-card[data-tone="normal"] {
+      border-color: var(--accent-emerald-border);
+      background-color: var(--surface);
+      --phase-accent: var(--accent-emerald);
+      --phase-bg: var(--accent-emerald-bg);
+      --phase-border: var(--accent-emerald-border);
+    }
+
+    .countdown-card[data-tone="warning"] {
+      border-color: var(--accent-amber-border);
+      background-color: var(--accent-amber-bg);
+      --phase-accent: var(--accent-amber);
+      --phase-bg: var(--surface);
+      --phase-border: var(--accent-amber-border);
+    }
+
+    .countdown-card[data-tone="urgent"],
+    .countdown-card[data-tone="ended"] {
+      border-color: var(--accent-red-border);
+      background-color: var(--accent-red-bg);
+      --phase-accent: var(--accent-red);
+      --phase-bg: var(--surface);
+      --phase-border: var(--accent-red-border);
+    }
+
+    .countdown-card[data-tone="warning"] .time-section-title,
+    .countdown-card[data-tone="urgent"] .time-section-title,
+    .countdown-card[data-tone="ended"] .time-section-title {
+      color: var(--phase-accent);
+    }
+
+    .countdown-main {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.65rem, 1.4vh, 1.1rem);
+    }
+
+    .countdown-value {
+      font-family: var(--font-mono);
+      font-size: clamp(3rem, min(6.2vw, 12.5vh), 7.2rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--phase-accent);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: clamp(8px, 1.1vh, 12px);
+      border-radius: 999px;
+      background-color: var(--border-soft);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background-color: var(--phase-accent);
+      transition: width 0.4s linear, background-color 0.25s ease;
+    }
+
+    .milestone-box {
+      padding: 0.72rem 0.9rem;
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      font-size: clamp(0.96rem, min(1.28vw, 2.3vh), 1.3rem);
+      font-weight: 600;
+      line-height: 1.5;
+      color: var(--ink);
+    }
+
+    .countdown-card[data-tone="warning"] .milestone-box,
+    .countdown-card[data-tone="urgent"] .milestone-box,
+    .countdown-card[data-tone="ended"] .milestone-box {
+      background-color: var(--surface);
+      border-color: var(--phase-border);
+      color: var(--phase-accent);
+    }
+
+    /* 16:9 Timer-Only Mode */
+    .board-grid.is-timer-only {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: min(92vw, 1440px);
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .board-grid.is-timer-only .countdown-card,
+    .board-grid.is-timer-only .clock-card {
+      align-items: center;
+      text-align: center;
+    }
+
+    .board-grid.is-timer-only .card-label-row {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .board-grid.is-timer-only .time-section-title {
+      font-size: clamp(1.6rem, min(2.6vw, 4.6vh), 3rem);
+    }
+
+    .board-grid.is-timer-only .countdown-main {
+      width: min(100%, 880px);
+      align-items: center;
+    }
+
+    .board-grid.is-timer-only .countdown-value {
+      font-size: clamp(3.8rem, min(11.5vw, 20vh), 12rem);
+    }
+
+    .board-grid.is-timer-only .progress-track {
+      height: clamp(10px, 1.3vh, 15px);
+    }
+
+    .board-grid.is-timer-only .current-time-value {
+      font-size: clamp(2.6rem, min(6.4vw, 11.5vh), 6.8rem);
+    }
+
+    /* Native Modal Setup Dialog */
+    dialog {
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-dialog);
+      width: min(560px, calc(100vw - 2rem));
+      max-height: calc(100dvh - 2rem);
+      overflow: auto;
+      margin: auto;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.15rem 1.4rem 0.9rem;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .dialog-header h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 700;
+    }
+
+    .icon-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--ink-muted);
+      font-size: 1.4rem;
+      line-height: 1;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-close:hover {
+      background-color: var(--surface-alt);
+      color: var(--ink);
+    }
+
+    .dialog-body {
+      padding: 1.15rem 1.4rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-field label,
+    .field-group-label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: var(--ink-subtle);
+    }
+
+    input[type="text"],
+    input[type="time"],
+    textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 0.98rem;
+      color: var(--ink);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.56rem 0.72rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="time"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px var(--accent-blue-bg);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .time-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.15rem;
+    }
+
+    .preset-btn {
+      appearance: none;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink-subtle);
+    }
+
+    .preset-btn.is-active {
+      color: var(--accent-blue);
+      background-color: var(--accent-blue-bg);
+      border-color: var(--accent-blue-border);
+      font-weight: 600;
+    }
+
+    .advanced-settings {
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background-color: var(--surface-alt);
+      padding: 0.65rem 0.9rem;
+    }
+
+    .advanced-settings summary {
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      user-select: none;
+    }
+
+    .advanced-settings[open] summary {
+      margin-bottom: 0.9rem;
+      color: var(--ink);
+    }
+
+    .advanced-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .label-with-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .link-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .mode-radio-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .theme-radio-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .theme-option:has(input:checked) {
+      border-color: var(--accent-blue);
+      background-color: var(--accent-blue-bg);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .offset-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.65rem;
+      padding-top: 0.4rem;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      font: inherit;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background-color: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.58rem 1.05rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: var(--ink);
+      border-color: var(--ink-subtle);
+    }
+
+    .btn-primary {
+      appearance: none;
+      font: inherit;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: var(--accent-blue);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 1.25rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    @media (max-width: 520px) {
+      .time-inputs-grid {
+        grid-template-columns: 1fr;
+      }
+      .mode-radio-group,
+      .theme-radio-group {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span id="date-display" class="date-text">2026年12月17日 星期四</span>
+        <span id="wakelock-indicator" class="wakelock-pill" hidden>
+          <span class="wakelock-dot" aria-hidden="true"></span>
+          屏幕常亮
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="btn-open-setup" class="btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span id="setup-btn-label">设置板书</span>
+        </button>
+        <button type="button" id="btn-toggle-board" class="btn-ghost" aria-pressed="false" title="隐藏左侧板书，仅显示倒计时与当前时间（快捷键 B）">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+          <span id="toggle-board-label">仅显示计时</span>
+        </button>
+        <div class="btn-adjust-group" role="group" aria-label="微调结束时间">
+          <button type="button" id="btn-sub-5" class="btn-ghost" title="结束时间提前 5 分钟">-5分钟</button>
+          <button type="button" id="btn-add-5" class="btn-ghost" title="延长考试 5 分钟">+5分钟</button>
+        </div>
+        <button type="button" id="btn-copy-link" class="btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <span id="copy-link-label">复制链接</span>
+        </button>
+        <button type="button" id="btn-fullscreen" class="btn-ghost" title="快捷键 F">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <span id="fullscreen-label">全屏投影</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="board-grid" class="board-grid">
+      <section id="board-card" class="card board-card" aria-label="考场板书内容">
+        <div class="board-header">
+          <button type="button" id="row-subject" class="editable-row subject-row" title="点击修改考试科目">
+            <span class="field-label">考试科目：</span>
+            <span id="board-subject" class="subject-value is-placeholder">点击此处填写考试科目</span>
+          </button>
+          <button type="button" id="row-time" class="editable-row time-row" title="点击修改考试时间">
+            <span class="field-label">考试时间：</span>
+            <span id="board-time" class="time-value">14:00 – 16:00（120 分钟）</span>
+          </button>
+          <div id="board-note-wrap" class="exam-note-banner" hidden></div>
+        </div>
+
+        <hr class="board-divider" />
+
+        <h2 class="rules-heading">注意事项：</h2>
+        <ol id="board-rules" class="rules-list"></ol>
+      </section>
+
+      <aside class="clock-column" aria-label="考试倒计时与实时时间">
+        <section id="countdown-card" class="card countdown-card" data-tone="normal" aria-live="off">
+          <div class="card-label-row">
+            <h2 id="phase-label" class="time-section-title">距离考试结束还有</h2>
+          </div>
+
+          <div class="countdown-main">
+            <div id="countdown-clock" class="countdown-value">00:00:00</div>
+            <div class="progress-track" aria-hidden="true">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <div id="milestone-text" class="milestone-box">正在同步考场时间…</div>
+        </section>
+
+        <section class="card clock-card">
+          <div class="card-label-row">
+            <h2 class="time-section-title">当前时间</h2>
+            <span id="offset-badge" class="offset-badge" hidden></span>
+          </div>
+          <div id="current-clock" class="current-time-value">--:--:--</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="setup-dialog" closedby="any" aria-labelledby="setup-title">
+    <div class="dialog-header">
+      <h1 id="setup-title">考场板书设置</h1>
+      <button type="button" id="btn-close-dialog" class="icon-close" aria-label="关闭">×</button>
+    </div>
+
+    <form id="setup-form" class="dialog-body">
+      <div class="form-field">
+        <span class="field-group-label">显示模式</span>
+        <div class="mode-radio-group" role="radiogroup" aria-label="显示模式">
+          <label class="theme-option">
+            <input type="radio" name="displayMode" value="board" checked />
+            板书 + 倒计时
+          </label>
+          <label class="theme-option">
+            <input type="radio" name="displayMode" value="timer" />
+            仅倒计时与当前时间
+          </label>
+        </div>
+      </div>
+
+      <div id="field-subject" class="form-field">
+        <label for="input-subject">考试科目</label>
+        <input id="input-subject" name="subject" type="text" placeholder="例如：微观经济学 / 产业组织理论" autocomplete="off" autofocus />
+      </div>
+
+      <div class="form-field">
+        <span class="field-group-label">考试时间</span>
+        <div class="time-inputs-grid">
+          <div class="form-field">
+            <label for="input-start" class="form-hint">开始时间</label>
+            <input id="input-start" name="start" type="time" required />
+          </div>
+          <div class="form-field">
+            <label for="input-end" class="form-hint">结束时间</label>
+            <input id="input-end" name="end" type="time" required />
+          </div>
+        </div>
+        <div class="preset-row" role="group" aria-label="常用考试时长">
+          <button type="button" class="preset-btn" data-duration="30">30分钟</button>
+          <button type="button" class="preset-btn" data-duration="60">60分钟</button>
+          <button type="button" class="preset-btn" data-duration="90">90分钟</button>
+          <button type="button" class="preset-btn" data-duration="120">120分钟</button>
+          <button type="button" class="preset-btn" data-duration="150">150分钟</button>
+          <button type="button" class="preset-btn" data-duration="180">180分钟</button>
+          <button type="button" id="btn-start-now" class="preset-btn">从现在开始</button>
+        </div>
+      </div>
+
+      <div id="field-note" class="form-field">
+        <label for="input-note">补充提示 / 考场备注 <span class="form-hint">（选填）</span></label>
+        <input id="input-note" name="note" type="text" placeholder="选填，如：试卷共 6 页 / 开卷考试 / 应到 45 人" autocomplete="off" />
+      </div>
+
+      <details class="advanced-settings">
+        <summary>更多选项：修改注意事项 / 投影主题 / 时间校准</summary>
+        <div class="advanced-stack">
+          <div id="field-rules" class="form-field">
+            <div class="label-with-action">
+              <label for="input-rules">注意事项 <span class="form-hint">（每行一条，自动编号）</span></label>
+              <button type="button" id="btn-reset-rules" class="link-btn">恢复默认上财板书</button>
+            </div>
+            <textarea id="input-rules" name="rules" rows="5"></textarea>
+          </div>
+
+          <div id="field-time-label" class="form-field">
+            <label for="input-time-label">考试时间自定义文字 <span class="form-hint">（选填，留空则自动生成）</span></label>
+            <input id="input-time-label" name="timeLabel" type="text" placeholder="例如：14:00 – 16:00（120 分钟）" autocomplete="off" />
+          </div>
+
+          <div class="form-field">
+            <span class="field-group-label">显示主题</span>
+            <div class="theme-radio-group" role="radiogroup" aria-label="显示主题">
+              <label class="theme-option">
+                <input type="radio" name="theme" value="light dark" />
+                跟随系统
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="light" />
+                浅色白板
+              </label>
+              <label class="theme-option">
+                <input type="radio" name="theme" value="dark" />
+                深色黑板
+              </label>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="field-group-label">讲台电脑时钟校准</span>
+            <div class="offset-controls">
+              <span id="dialog-offset-readout" class="form-hint">当前偏差：0 分钟</span>
+              <div class="preset-row">
+                <button type="button" id="btn-offset-sub" class="preset-btn">-1 分钟</button>
+                <button type="button" id="btn-offset-reset" class="preset-btn">归零</button>
+                <button type="button" id="btn-offset-add" class="preset-btn">+1 分钟</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="dialog-footer">
+        <button type="button" id="btn-cancel-dialog" class="btn-secondary">取消</button>
+        <button type="submit" id="btn-submit-setup" class="btn-primary">确定并展示板书</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "sufe-exam-timer-v1";
+      var THEME_KEY = "sufe-timer-color-scheme";
+      var WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+      var DEFAULT_RULES = [
+        "持有效证件（学生证/身份证/护照等）参加考试，迟到30分钟不得入场，开考30分钟后才可交卷离场。",
+        "手机等通讯工具严禁带入，闭卷考试禁用记忆型计算器、电子词典等。",
+        "书包、笔记等集中放置。",
+        "严禁任何作弊行为，考场全程录像，视频可以回放，请遵循《上海财经大学学生考试试场规则（2023年6月修订）》，违规必究。"
+      ];
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function getDateStr(date) {
+        return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate());
+      }
+
+      function parseMinutes(hhmm) {
+        if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm)) return null;
+        var parts = hhmm.split(":");
+        var h = Number(parts[0]);
+        var m = Number(parts[1]);
+        if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+        return h * 60 + m;
+      }
+
+      function formatMinutesHHMM(totalMinutes) {
+        var norm = ((totalMinutes % 1440) + 1440) % 1440;
+        return pad2(Math.floor(norm / 60)) + ":" + pad2(norm % 60);
+      }
+
+      function computeDurationMinutes(startStr, endStr) {
+        var s = parseMinutes(startStr);
+        var e = parseMinutes(endStr);
+        if (s === null || e === null) return 120;
+        var diff = e - s;
+        if (diff <= 0) diff += 1440;
+        return diff;
+      }
+
+      function computeSmartDefaults(nowDate) {
+        var totalMin = nowDate.getHours() * 60 + nowDate.getMinutes();
+        var remainder = totalMin % 30;
+        var startMin = remainder <= 15 ? totalMin - remainder : totalMin + (30 - remainder);
+        var endMin = startMin + 120;
+        return {
+          start: formatMinutesHHMM(startMin),
+          end: formatMinutesHHMM(endMin)
+        };
+      }
+
+      function normalizeRulesInput(rawText) {
+        return rawText
+          .split(/\r?\n/)
+          .map(function (line) {
+            return line.trim().replace(/^\d+[\.、．]\s*/, "");
+          })
+          .filter(Boolean);
+      }
+
+      function formatHMS(totalSeconds) {
+        var s = Math.max(0, Math.floor(totalSeconds));
+        var h = Math.floor(s / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        var sec = s % 60;
+        return pad2(h) + ":" + pad2(m) + ":" + pad2(sec);
+      }
+
+      function formatClockTime(ms) {
+        var d = new Date(ms);
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+      }
+
+      function formatClockHM(ms) {
+        var d = new Date(ms);
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      }
+
+      // DOM References
+      var els = {
+        dateDisplay: document.getElementById("date-display"),
+        wakelockIndicator: document.getElementById("wakelock-indicator"),
+        btnOpenSetup: document.getElementById("btn-open-setup"),
+        setupBtnLabel: document.getElementById("setup-btn-label"),
+        btnToggleBoard: document.getElementById("btn-toggle-board"),
+        toggleBoardLabel: document.getElementById("toggle-board-label"),
+        btnSub5: document.getElementById("btn-sub-5"),
+        btnAdd5: document.getElementById("btn-add-5"),
+        btnCopyLink: document.getElementById("btn-copy-link"),
+        copyLinkLabel: document.getElementById("copy-link-label"),
+        btnFullscreen: document.getElementById("btn-fullscreen"),
+        fullscreenLabel: document.getElementById("fullscreen-label"),
+        boardGrid: document.getElementById("board-grid"),
+        boardCard: document.getElementById("board-card"),
+        rowSubject: document.getElementById("row-subject"),
+        rowTime: document.getElementById("row-time"),
+        boardSubject: document.getElementById("board-subject"),
+        boardTime: document.getElementById("board-time"),
+        boardNoteWrap: document.getElementById("board-note-wrap"),
+        boardRules: document.getElementById("board-rules"),
+        offsetBadge: document.getElementById("offset-badge"),
+        currentClock: document.getElementById("current-clock"),
+        countdownCard: document.getElementById("countdown-card"),
+        phaseLabel: document.getElementById("phase-label"),
+        countdownClock: document.getElementById("countdown-clock"),
+        progressFill: document.getElementById("progress-fill"),
+        milestoneText: document.getElementById("milestone-text"),
+        setupDialog: document.getElementById("setup-dialog"),
+        setupTitle: document.getElementById("setup-title"),
+        setupForm: document.getElementById("setup-form"),
+        btnCloseDialog: document.getElementById("btn-close-dialog"),
+        btnCancelDialog: document.getElementById("btn-cancel-dialog"),
+        btnSubmitSetup: document.getElementById("btn-submit-setup"),
+        fieldSubject: document.getElementById("field-subject"),
+        fieldNote: document.getElementById("field-note"),
+        fieldRules: document.getElementById("field-rules"),
+        fieldTimeLabel: document.getElementById("field-time-label"),
+        inputSubject: document.getElementById("input-subject"),
+        inputStart: document.getElementById("input-start"),
+        inputEnd: document.getElementById("input-end"),
+        inputNote: document.getElementById("input-note"),
+        inputRules: document.getElementById("input-rules"),
+        inputTimeLabel: document.getElementById("input-time-label"),
+        btnResetRules: document.getElementById("btn-reset-rules"),
+        btnStartNow: document.getElementById("btn-start-now"),
+        dialogOffsetReadout: document.getElementById("dialog-offset-readout"),
+        btnOffsetSub: document.getElementById("btn-offset-sub"),
+        btnOffsetReset: document.getElementById("btn-offset-reset"),
+        btnOffsetAdd: document.getElementById("btn-offset-add")
+      };
+
+      var presetButtons = Array.prototype.slice.call(
+        document.querySelectorAll(".preset-btn[data-duration]")
+      );
+      var displayModeRadios = Array.prototype.slice.call(
+        document.querySelectorAll('input[name="displayMode"]')
+      );
+      var themeRadios = Array.prototype.slice.call(
+        document.querySelectorAll('input[name="theme"]')
+      );
+
+      // Application State
+      var defaults = computeSmartDefaults(new Date());
+      var state = {
+        showBoard: true,
+        subject: "",
+        start: defaults.start,
+        end: defaults.end,
+        note: "",
+        timeLabel: "",
+        rules: DEFAULT_RULES.slice(),
+        offsetMinutes: 0
+      };
+      var shouldAutoOpenSetup = true;
+      var dialogDurationMinutes = 120;
+      var dialogOffsetMinutes = 0;
+      var lastRenderedSecond = null;
+
+      function loadInitialState() {
+        var params = new URLSearchParams(window.location.search);
+        var hasBoardParam = params.has("board") || params.has("mode");
+        var qBoard = params.get("board");
+        var qMode = params.get("mode");
+        if (qBoard === "0" || qBoard === "false" || qMode === "timer") {
+          state.showBoard = false;
+        } else if (qBoard === "1" || qBoard === "true" || qMode === "board") {
+          state.showBoard = true;
+        }
+
+        var hasQueryConfig = params.has("subject") || (params.has("start") && params.has("end"));
+
+        if (hasQueryConfig) {
+          shouldAutoOpenSetup = false;
+          if (params.has("subject")) state.subject = params.get("subject").trim();
+          var qStart = params.get("start");
+          var qEnd = params.get("end");
+          if (parseMinutes(qStart) !== null) state.start = formatMinutesHHMM(parseMinutes(qStart));
+          if (parseMinutes(qEnd) !== null) state.end = formatMinutesHHMM(parseMinutes(qEnd));
+          if (params.has("note")) state.note = params.get("note").trim();
+          if (params.has("timeLabel")) state.timeLabel = params.get("timeLabel").trim();
+          if (params.has("rules")) {
+            var qRules = normalizeRulesInput(params.get("rules"));
+            if (qRules.length > 0) state.rules = qRules;
+          }
+          return;
+        }
+
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          var today = getDateStr(new Date());
+          if (parsed && parsed.date === today) {
+            if (!hasBoardParam && typeof parsed.showBoard === "boolean") {
+              state.showBoard = parsed.showBoard;
+            }
+            state.subject = typeof parsed.subject === "string" ? parsed.subject : "";
+            if (parseMinutes(parsed.start) !== null) state.start = parsed.start;
+            if (parseMinutes(parsed.end) !== null) state.end = parsed.end;
+            state.note = typeof parsed.note === "string" ? parsed.note : "";
+            state.timeLabel = typeof parsed.timeLabel === "string" ? parsed.timeLabel : "";
+            if (Array.isArray(parsed.rules) && parsed.rules.length > 0) {
+              state.rules = parsed.rules.map(String).filter(Boolean);
+            }
+            if (typeof parsed.offsetMinutes === "number" && isFinite(parsed.offsetMinutes)) {
+              state.offsetMinutes = Math.round(parsed.offsetMinutes);
+            }
+            if (state.subject || parsed.configured) {
+              shouldAutoOpenSetup = false;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function persistState(configured) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              date: getDateStr(new Date()),
+              configured: Boolean(configured),
+              showBoard: state.showBoard,
+              subject: state.subject,
+              start: state.start,
+              end: state.end,
+              note: state.note,
+              timeLabel: state.timeLabel,
+              rules: state.rules,
+              offsetMinutes: state.offsetMinutes
+            })
+          );
+        } catch (e) {}
+      }
+
+      function getCurrentThemePreference() {
+        try {
+          var v = localStorage.getItem(THEME_KEY);
+          if (v === "light" || v === "dark") return v;
+        } catch (e) {}
+        return "light dark";
+      }
+
+      function applyThemePreference(value) {
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = value;
+        try {
+          if (value === "light" || value === "dark") {
+            localStorage.setItem(THEME_KEY, value);
+          } else {
+            localStorage.removeItem(THEME_KEY);
+          }
+        } catch (e) {}
+        syncThemeRadios(value);
+      }
+
+      function syncThemeRadios(value) {
+        themeRadios.forEach(function (radio) {
+          radio.checked = radio.value === value;
+        });
+      }
+
+      function formatTimeRangeText() {
+        if (state.timeLabel) return state.timeLabel;
+        var duration = computeDurationMinutes(state.start, state.end);
+        return state.start + " – " + state.end + "（" + duration + " 分钟）";
+      }
+
+      function renderBoard() {
+        els.boardCard.hidden = !state.showBoard;
+        els.boardGrid.classList.toggle("is-timer-only", !state.showBoard);
+        els.toggleBoardLabel.textContent = state.showBoard ? "仅显示计时" : "显示板书";
+        els.btnToggleBoard.setAttribute("aria-pressed", String(!state.showBoard));
+        els.btnToggleBoard.title = state.showBoard
+          ? "隐藏左侧板书，仅显示倒计时与当前时间（快捷键 B）"
+          : "显示左侧考试科目与板书内容（快捷键 B）";
+        els.setupBtnLabel.textContent = state.showBoard ? "设置板书" : "设置时间";
+        els.milestoneText.hidden = !state.showBoard;
+
+        if (!state.showBoard) {
+          document.title = "倒计时与当前时间";
+        } else if (state.subject) {
+          document.title = state.subject + " - 考场板书与倒计时";
+        } else {
+          document.title = "考场板书与倒计时";
+        }
+
+        if (state.subject) {
+          els.boardSubject.textContent = state.subject;
+          els.boardSubject.classList.remove("is-placeholder");
+        } else {
+          els.boardSubject.textContent = "点击此处填写考试科目";
+          els.boardSubject.classList.add("is-placeholder");
+        }
+
+        els.boardTime.textContent = formatTimeRangeText();
+
+        if (state.note) {
+          els.boardNoteWrap.textContent = "考场提示：" + state.note;
+          els.boardNoteWrap.hidden = false;
+        } else {
+          els.boardNoteWrap.textContent = "";
+          els.boardNoteWrap.hidden = true;
+        }
+
+        els.boardRules.innerHTML = "";
+        var rulesToShow = state.rules.length > 0 ? state.rules : DEFAULT_RULES;
+        rulesToShow.forEach(function (ruleText) {
+          var li = document.createElement("li");
+          li.textContent = ruleText;
+          els.boardRules.appendChild(li);
+        });
+
+        if (state.offsetMinutes !== 0) {
+          var sign = state.offsetMinutes > 0 ? "+" : "";
+          els.offsetBadge.textContent = "已校准 " + sign + state.offsetMinutes + " 分钟";
+          els.offsetBadge.hidden = false;
+        } else {
+          els.offsetBadge.hidden = true;
+        }
+
+        lastRenderedSecond = null;
+        updateClock();
+      }
+
+      function updateClock() {
+        var nowMs = Date.now() + state.offsetMinutes * 60000;
+        var currentSecondEpoch = Math.floor(nowMs / 1000);
+        if (currentSecondEpoch === lastRenderedSecond) return;
+        lastRenderedSecond = currentSecondEpoch;
+
+        var secNow = currentSecondEpoch * 1000;
+        var nowDate = new Date(secNow);
+
+        els.dateDisplay.textContent =
+          nowDate.getFullYear() +
+          "年" +
+          (nowDate.getMonth() + 1) +
+          "月" +
+          nowDate.getDate() +
+          "日 " +
+          WEEKDAYS[nowDate.getDay()];
+
+        els.currentClock.textContent = formatClockTime(secNow);
+
+        var startMin = parseMinutes(state.start);
+        var endMin = parseMinutes(state.end);
+        if (startMin === null || endMin === null) return;
+
+        var y = nowDate.getFullYear();
+        var m = nowDate.getMonth();
+        var d = nowDate.getDate();
+
+        var startMs = new Date(y, m, d, Math.floor(startMin / 60), startMin % 60, 0, 0).getTime();
+        var endMs = new Date(y, m, d, Math.floor(endMin / 60), endMin % 60, 0, 0).getTime();
+        if (endMin <= startMin) {
+          endMs += 24 * 60 * 60 * 1000;
+        }
+
+        var durationMin = Math.round((endMs - startMs) / 60000);
+        var rulesJoined = state.rules.join("\n");
+
+        if (secNow < startMs) {
+          var untilStartSec = Math.floor((startMs - secNow) / 1000);
+          els.countdownCard.dataset.tone = "before";
+          els.phaseLabel.textContent = state.showBoard ? "距离开考还有" : "距离开始还有";
+          els.countdownClock.textContent = formatHMS(untilStartSec);
+          els.progressFill.style.width = "0%";
+          els.milestoneText.textContent =
+            state.start + " 正式开考 · 请准备好有效证件，手机关机与书包集中放置";
+        } else if (secNow < endMs) {
+          var remainSec = Math.floor((endMs - secNow) / 1000);
+          var elapsedRatio = ((secNow - startMs) / (endMs - startMs)) * 100;
+          var pct = Math.min(100, Math.max(0, elapsedRatio));
+
+          els.phaseLabel.textContent = state.showBoard ? "距离考试结束还有" : "距离结束还有";
+          els.countdownClock.textContent = formatHMS(remainSec);
+          els.progressFill.style.width = pct.toFixed(2) + "%";
+
+          if (remainSec <= 5 * 60) {
+            els.countdownCard.dataset.tone = "urgent";
+            els.milestoneText.textContent = "剩余不足 5 分钟，请做好停笔交卷准备";
+          } else if (remainSec <= 15 * 60) {
+            els.countdownCard.dataset.tone = "warning";
+            els.milestoneText.textContent = "剩余不足 15 分钟，请注意掌握时间并检查姓名、学号";
+          } else {
+            els.countdownCard.dataset.tone = "normal";
+            if (durationMin >= 45 && rulesJoined.indexOf("30分钟") !== -1) {
+              var thirtyMinMs = startMs + 30 * 60 * 1000;
+              var thirtyMark = formatClockHM(thirtyMinMs);
+              if (secNow < thirtyMinMs) {
+                els.milestoneText.textContent =
+                  "开考未满 30 分钟（" + thirtyMark + " 前迟到可入场 · " + thirtyMark + " 后方可交卷离场）";
+              } else {
+                els.milestoneText.textContent = "已开考满 30 分钟（迟到考生不得入场 · 可交卷离场）";
+              }
+            } else {
+              els.milestoneText.textContent = "考试进行中，请遵守考场纪律";
+            }
+          }
+        } else {
+          els.countdownCard.dataset.tone = "ended";
+          els.phaseLabel.textContent = state.showBoard ? "考试已结束" : "计时已结束";
+          els.countdownClock.textContent = "00:00:00";
+          els.progressFill.style.width = "100%";
+          els.milestoneText.textContent = "考试时间到！请立即停止答卷，在座位上等候监考老师收卷";
+        }
+      }
+
+      // Setup Dialog Helpers
+      function updatePresetHighlight() {
+        var s = parseMinutes(els.inputStart.value);
+        var e = parseMinutes(els.inputEnd.value);
+        var cur = null;
+        if (s !== null && e !== null) {
+          cur = e - s;
+          if (cur <= 0) cur += 1440;
+          dialogDurationMinutes = cur;
+        }
+        presetButtons.forEach(function (btn) {
+          var dur = Number(btn.dataset.duration);
+          btn.classList.toggle("is-active", dur === cur);
+        });
+      }
+
+      function updateDialogOffsetReadout() {
+        var sign = dialogOffsetMinutes > 0 ? "+" : "";
+        els.dialogOffsetReadout.textContent = "当前偏差：" + sign + dialogOffsetMinutes + " 分钟";
+      }
+
+      function syncDialogModeUI(isBoardMode) {
+        els.fieldSubject.hidden = !isBoardMode;
+        els.fieldNote.hidden = !isBoardMode;
+        els.fieldRules.hidden = !isBoardMode;
+        els.fieldTimeLabel.hidden = !isBoardMode;
+        els.setupTitle.textContent = isBoardMode ? "考场板书设置" : "倒计时设置";
+        els.btnSubmitSetup.textContent = isBoardMode ? "确定并展示板书" : "确定并开始计时";
+      }
+
+      function openSetupDialog(focusEl) {
+        var targetMode = state.showBoard ? "board" : "timer";
+        displayModeRadios.forEach(function (radio) {
+          radio.checked = radio.value === targetMode;
+        });
+        syncDialogModeUI(state.showBoard);
+
+        els.inputSubject.value = state.subject;
+        els.inputStart.value = state.start;
+        els.inputEnd.value = state.end;
+        els.inputNote.value = state.note;
+        els.inputTimeLabel.value = state.timeLabel;
+        els.inputRules.value = state.rules.join("\n");
+        dialogDurationMinutes = computeDurationMinutes(state.start, state.end);
+        dialogOffsetMinutes = state.offsetMinutes;
+        updatePresetHighlight();
+        updateDialogOffsetReadout();
+        syncThemeRadios(getCurrentThemePreference());
+
+        els.setupDialog.showModal();
+        var target = focusEl || (state.showBoard ? els.inputSubject : els.inputStart);
+        if (target && typeof target.focus === "function") {
+          target.focus();
+          if (typeof target.select === "function" && target.type === "text") {
+            target.select();
+          }
+        }
+      }
+
+      function toggleBoardMode() {
+        state.showBoard = !state.showBoard;
+        persistState(true);
+        if (window.location.search) {
+          history.replaceState(null, "", buildShareUrl());
+        }
+        renderBoard();
+      }
+
+      function adjustExamEnd(deltaMinutes) {
+        var s = parseMinutes(state.start);
+        var e = parseMinutes(state.end);
+        if (s === null || e === null) return;
+        var dur = e - s;
+        if (dur <= 0) dur += 1440;
+        var nextDur = Math.max(5, Math.min(1435, dur + deltaMinutes));
+        state.end = formatMinutesHHMM(s + nextDur);
+        persistState(true);
+        if (window.location.search) {
+          history.replaceState(null, "", buildShareUrl());
+        }
+        renderBoard();
+      }
+
+      function syncFullscreenButton() {
+        var isFull = Boolean(document.fullscreenElement);
+        els.fullscreenLabel.textContent = isFull ? "退出全屏" : "全屏投影";
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      function buildShareUrl() {
+        var url = new URL(window.location.href);
+        url.search = "";
+        if (!state.showBoard) {
+          url.searchParams.set("board", "0");
+          url.searchParams.set("start", state.start);
+          url.searchParams.set("end", state.end);
+          return url.toString();
+        }
+        if (state.subject) url.searchParams.set("subject", state.subject);
+        url.searchParams.set("start", state.start);
+        url.searchParams.set("end", state.end);
+        if (state.note) url.searchParams.set("note", state.note);
+        if (state.timeLabel) url.searchParams.set("timeLabel", state.timeLabel);
+        return url.toString();
+      }
+
+      // Light-dismiss fallback for browsers lacking <dialog closedby="any">
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        var outside = function (e, dialog) {
+          var r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        var pressedOutside = false;
+        els.setupDialog.addEventListener("pointerdown", function (e) {
+          pressedOutside = outside(e, els.setupDialog);
+        });
+        els.setupDialog.addEventListener("pointerup", function (e) {
+          if (pressedOutside && outside(e, els.setupDialog)) {
+            els.setupDialog.close();
+          }
+        });
+      }
+
+      // Event Bindings
+      els.btnOpenSetup.addEventListener("click", function () {
+        openSetupDialog(state.showBoard ? els.inputSubject : els.inputStart);
+      });
+      els.btnToggleBoard.addEventListener("click", toggleBoardMode);
+      els.rowSubject.addEventListener("click", function () {
+        openSetupDialog(els.inputSubject);
+      });
+      els.rowTime.addEventListener("click", function () {
+        openSetupDialog(els.inputStart);
+      });
+
+      els.btnCloseDialog.addEventListener("click", function () {
+        els.setupDialog.close();
+      });
+      els.btnCancelDialog.addEventListener("click", function () {
+        els.setupDialog.close();
+      });
+      els.setupDialog.addEventListener("close", function () {
+        els.setupDialog.returnValue = "";
+      });
+
+      els.inputStart.addEventListener("change", function () {
+        var s = parseMinutes(els.inputStart.value);
+        if (s !== null) {
+          els.inputEnd.value = formatMinutesHHMM(s + dialogDurationMinutes);
+          updatePresetHighlight();
+        }
+      });
+
+      els.inputEnd.addEventListener("change", function () {
+        updatePresetHighlight();
+      });
+
+      presetButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var dur = Number(btn.dataset.duration);
+          var s = parseMinutes(els.inputStart.value);
+          if (s === null) {
+            var now = new Date(Date.now() + dialogOffsetMinutes * 60000);
+            s = now.getHours() * 60 + now.getMinutes();
+            els.inputStart.value = formatMinutesHHMM(s);
+          }
+          dialogDurationMinutes = dur;
+          els.inputEnd.value = formatMinutesHHMM(s + dur);
+          updatePresetHighlight();
+        });
+      });
+
+      els.btnStartNow.addEventListener("click", function () {
+        var now = new Date(Date.now() + dialogOffsetMinutes * 60000);
+        var s = now.getHours() * 60 + now.getMinutes();
+        var dur = dialogDurationMinutes > 0 ? dialogDurationMinutes : 120;
+        dialogDurationMinutes = dur;
+        els.inputStart.value = formatMinutesHHMM(s);
+        els.inputEnd.value = formatMinutesHHMM(s + dur);
+        updatePresetHighlight();
+      });
+
+      displayModeRadios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          if (radio.checked) {
+            syncDialogModeUI(radio.value === "board");
+          }
+        });
+      });
+
+      els.btnResetRules.addEventListener("click", function () {
+        els.inputRules.value = DEFAULT_RULES.join("\n");
+      });
+
+      themeRadios.forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          if (radio.checked) applyThemePreference(radio.value);
+        });
+      });
+
+      els.btnOffsetSub.addEventListener("click", function () {
+        dialogOffsetMinutes -= 1;
+        updateDialogOffsetReadout();
+      });
+      els.btnOffsetReset.addEventListener("click", function () {
+        dialogOffsetMinutes = 0;
+        updateDialogOffsetReadout();
+      });
+      els.btnOffsetAdd.addEventListener("click", function () {
+        dialogOffsetMinutes += 1;
+        updateDialogOffsetReadout();
+      });
+
+      els.setupForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var selectedMode = "board";
+        displayModeRadios.forEach(function (radio) {
+          if (radio.checked) selectedMode = radio.value;
+        });
+        state.showBoard = selectedMode !== "timer";
+        state.subject = els.inputSubject.value.trim();
+        if (parseMinutes(els.inputStart.value) !== null) {
+          state.start = els.inputStart.value;
+        }
+        if (parseMinutes(els.inputEnd.value) !== null) {
+          state.end = els.inputEnd.value;
+        }
+        state.note = els.inputNote.value.trim();
+        state.timeLabel = els.inputTimeLabel.value.trim();
+        var nextRules = normalizeRulesInput(els.inputRules.value);
+        state.rules = nextRules.length > 0 ? nextRules : DEFAULT_RULES.slice();
+        state.offsetMinutes = dialogOffsetMinutes;
+
+        persistState(true);
+        if (window.location.search) {
+          history.replaceState(null, "", buildShareUrl());
+        }
+        renderBoard();
+        els.setupDialog.close("save");
+      });
+
+      els.btnSub5.addEventListener("click", function () {
+        adjustExamEnd(-5);
+      });
+      els.btnAdd5.addEventListener("click", function () {
+        adjustExamEnd(5);
+      });
+
+      var copyResetTimer = null;
+      els.btnCopyLink.addEventListener("click", function () {
+        var shareUrl = buildShareUrl();
+        var showCopied = function () {
+          els.copyLinkLabel.textContent = "已复制链接";
+          if (copyResetTimer) clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function () {
+            els.copyLinkLabel.textContent = "复制链接";
+          }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareUrl).then(showCopied).catch(function () {
+            window.prompt("复制以下分享链接：", shareUrl);
+          });
+        } else {
+          window.prompt("复制以下分享链接：", shareUrl);
+        }
+      });
+
+      els.btnFullscreen.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", syncFullscreenButton);
+
+      document.addEventListener("keydown", function (e) {
+        if (els.setupDialog.open) return;
+        var tag = document.activeElement && document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          toggleFullscreen();
+        } else if ((e.key === "b" || e.key === "B") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          toggleBoardMode();
+        }
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === THEME_KEY) {
+          var nextTheme = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          if (meta) meta.content = nextTheme;
+          syncThemeRadios(nextTheme);
+        }
+      });
+
+      // Screen Wake Lock
+      var wakeLockSentinel = null;
+      function requestWakeLock() {
+        if (!("wakeLock" in navigator)) return;
+        navigator.wakeLock
+          .request("screen")
+          .then(function (sentinel) {
+            wakeLockSentinel = sentinel;
+            els.wakelockIndicator.hidden = false;
+            sentinel.addEventListener("release", function () {
+              els.wakelockIndicator.hidden = true;
+            });
+          })
+          .catch(function () {});
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") {
+          requestWakeLock();
+          lastRenderedSecond = null;
+          updateClock();
+        }
+      });
+
+      // Initialize
+      loadInitialState();
+      renderBoard();
+      syncThemeRadios(getCurrentThemePreference());
+      syncFullscreenButton();
+      requestWakeLock();
+      setInterval(updateClock, 250);
+
+      if (shouldAutoOpenSetup) {
+        openSetupDialog(state.showBoard ? els.inputSubject : els.inputStart);
+      }
+    })();
+  </script>
+</body>
+</html>
