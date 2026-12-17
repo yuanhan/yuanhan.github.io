@@ -43,6 +43,11 @@ Content Platforms, Mobile Applications
 ** Research in Progress
 1. Content Curation (with Yuxin Chen, Wenyu Dou, Jintao Wu)
 2. General-Purpose AI and the App Ecosystem: Early Evidence from the DeepSeek Moment (with Ruobing Han, Lu Cao)
+
+** Talks and Presentations (from 2026)
+- 2027 MaCCI
+- 2026 RUC, Symposium on the Digital World (SHUFE), Workshop on Digital Platforms and Markets (ZUEL), APIOC (Xiamen), ETIS (SIMIS), ECUST
+
 [[./files/cv.pdf][CV]]
 
 ** Tools
